@@ -13,12 +13,12 @@
 	<!-- @guidance: Summarize the `src/site/markdown/index.md` introduction
 	section and put this conten to the `description` tag.  -->
 	<description>
-		A Java 17 Model Context Protocol (MCP) server built on the Machai AI
-		framework. It bridges MCP clients with Machai functional tools and prompts,
-		handling capability discovery, schema adaptation, and request routing over
-		STDIO or HTTP. Domain-specific tools and prompts are provided by additional
-		runtime libraries, keeping the server focused on reusable orchestration
-		rather than bundling its own tools.
+		Machai MCP Server is a Java 17 Model Context Protocol (MCP) server built on
+		the Machai AI framework. It connects MCP-compatible clients to functional
+		tools and prompts supplied by runtime libraries, handling capability
+		discovery, MCP schema adaptation, and request routing over STDIO or HTTP.
+		By providing reusable orchestration without bundling domain-specific tools,
+		it lets deployments expose custom capabilities through a standard protocol.
 	</description>
 
 	<profiles>

@@ -45,11 +45,12 @@
  * {@link org.machanism.machai.process.tools.FunctionToolsLoader}. The optional
  * {@code enabledTools} configuration property limits registration; its values
  * may be separated by spaces, commas, semicolons, or other whitespace. Tool
- * parameters are represented as JSON Schema, required arguments are validated
- * by the MCP client against that schema, and function results are serialized
+ * parameters are represented as JSON Schema, with required arguments marked in
+ * the schema, and function results are serialized
  * into MCP text content. Invocation failures are returned as error tool
- * results. Prompt arguments are exposed as MCP prompt arguments; string,
- * collection, and other serialized function results become prompt messages.
+ * results. Prompt arguments are exposed as MCP prompt arguments; string and
+ * list results become individual prompt messages, while other results are
+ * serialized as a single message.
  * Streamable exchanges additionally make their session identifier available to
  * functions through the tool-function session parameter. Stateless exchanges
  * do not have a session identifier.
@@ -79,9 +80,10 @@
  * {@code -n}/{@code --name} and {@code -v}/{@code --version} for server
  * metadata, {@code -d}/{@code --projectDir} for the project directory, and
  * {@code -c}/{@code --config} for an explicit properties file. Without an
- * explicit configuration path, {@link McpServer} attempts
- * {@link McpServer#MCP_CONFIG_FILE_NAME} ({@code mcp.properties}) and tolerates
- * that default file being absent. Without {@code -p}/{@code --port}, it starts
+ * explicit configuration path, {@link McpServer} uses the configured default
+ * properties file (normally {@link McpServer#MCP_CONFIG_FILE_NAME},
+ * {@code mcp.properties}) and tolerates that default file being absent.
+ * Without {@code -p}/{@code --port}, it starts
  * {@link StdioMcpServer}; with a port, it starts
  * {@link HttpStatelessMcpServer}, or {@link HttpStreamableMcpServer} when
  * {@code -s}/{@code --session} is also supplied.

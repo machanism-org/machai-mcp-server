@@ -43,7 +43,10 @@
       "Local MCP client integration over STDIO",
       "Remote stateless HTTP and streamable HTTP MCP servers",
       "Hosting separately packaged Machai functional tools, prompts and resources",
-      "Project-aware AI automation"
+      "Project-aware AI automation",
+      "Desktop assistant tool discovery and invocation",
+      "Configurable classpath-based MCP capability gateway",
+      "Maven-built command-line server deployments"
     ],
     "targetEnvironment": ["Java"]
   },
@@ -109,7 +112,7 @@
       "name": "Server identity and project configuration",
       "package": "org.machanism.machai.mcp.server",
       "type": "configuration property and command-line options",
-      "description": "Set mcp.server.name and mcp.server.version in the properties file or override them with --name and --version. Use --projectDir for a workspace and --config for an explicit properties file."
+      "description": "Set mcp.server.name and mcp.server.version in the properties file or override them with --name and --version. The name defaults to mcp-machai-server; the version defaults to package implementation metadata or latest. Use -d/--projectDir for a workspace and -c/--config for an explicit properties file. Use -p/--port to select HTTP, and -s/--session to select streamable HTTP rather than stateless HTTP. Without --port the server uses STDIO. -h/--help prints available options but does not exit in the current implementation. --version takes a value and sets the identity reported to MCP clients rather than printing the application version."
     }
   ],
   "examples": [
@@ -135,6 +138,26 @@
       ],
       "command": "java -cp \"machai-mcp-server.jar;functional-tool-container.jar\" org.machanism.machai.mcp.server.McpServer",
       "description": "Use the MCP server as a local child process for a desktop or automation client."
+    },
+    {
+      "title": "Build the ordinary Maven artifact and run with runtime dependencies on Windows",
+      "description": "Build from the current project root without the pack profile or MACHANISM_PACK_DIR. Unlike the assembled distribution, the ordinary jar requires dependency jars on the classpath. All paths below are relative to the project root.",
+      "steps": [
+        "Install a JDK supporting Java 17 and Maven, then run the installation/build commands below from the project root. The first command builds the jar; the second copies compile and runtime dependencies to target/runtime.",
+        "Create an extensions directory and place your service-provider-registered Machai functional tool or prompt jars there, including extension-specific dependencies not already supplied by the server. The server itself does not supply domain tools.",
+        "Create mcp.properties in the project root using the configuration below. Set any service credentials or model configuration required by your chosen extension; the server does not require a particular AI provider.",
+        "Run the invocation below. Quoted semicolon-separated classpath entries are appropriate for Windows. --config explicitly selects the readable properties file, --projectDir supplies the workspace, and --port starts stateless HTTP.",
+        "Run npx @modelcontextprotocol/inspector if Node.js and npm are available, connect to http://localhost:45000/mcp with the compatible HTTP transport, list tools and prompts, and invoke a tool actually published by your extension with its declared arguments. Add --session to the server command when a client needs streamable sessions."
+      ],
+      "installationCommands": [
+        "mvn clean package",
+        "mvn dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/runtime"
+      ],
+      "configurationFile": "mcp.properties",
+      "configuration": "mcp.server.name=project-automation-server\nmcp.server.version=1.5.0",
+      "command": "java -cp \"target/machai-mcp-server-1.5.0.jar;target/runtime/*;extensions/*\" org.machanism.machai.mcp.server.McpServer --projectDir . --config mcp.properties --port 45000",
+      "verificationCommand": "npx @modelcontextprotocol/inspector",
+      "endpoint": "http://localhost:45000/mcp"
     }
   ],
   "dependencies": [

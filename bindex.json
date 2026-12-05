@@ -1,36 +1,36 @@
 {
   "$schema": "https://raw.githubusercontent.com/machanism-org/bindex-core/refs/heads/main/src/main/resources/schema/bindex-schema-v2.json",
-  "id": "org.machanism.machai:machai-mcp-server:1.4.3",
+  "id": "org.machanism.machai:machai-mcp-server:1.5.0",
   "name": "org.machanism.machai:machai-mcp-server",
-  "version": "1.4.3",
-  "location": {
-    "repositoryType": "Maven",
-    "repositoryUrl": "https://central.sonatype.com/artifact/org.machanism.machai/machai-mcp-server",
-    "coordinates": {
-      "group": "org.machanism.machai",
-      "artifactId": "machai-mcp-server",
-      "version": "1.4.3",
-      "extension": "jar"
-    }
-  },
-  "description": "Machai MCP Server is a Java 17 application and reusable server implementation for the Model Context Protocol (MCP), built on the Machai AI framework. It bridges MCP-compatible clients with Machai functional tools and prompts, supporting discovery, schema adaptation, request routing, and execution of extension-provided capabilities. It can run locally over STDIO or remotely over HTTP, with stateless HTTP and session-aware streamable HTTP modes. The server does not bundle domain tools; applications add functional-tool and prompt libraries on the runtime classpath and provide any required configuration, credentials, models, or services. It supports tool filtering through enabledTools, configurable server identity, and project-directory context. The project is packaged as a Maven artifact and offers a pack profile for an executable jar with dependencies.",
+  "version": "1.5.0",
+  "description": "Machai MCP Server is a Java 17 Model Context Protocol server and command-line application built on the Machai AI framework. It bridges MCP clients and separately packaged Machai functional tools and prompts, discovering extension capabilities on the runtime classpath, adapting tool metadata and parameters to MCP schemas, and routing invocation requests with project-directory and properties configuration. It supports local STDIO and Jetty-hosted HTTP, with stateless HTTP by default and optional streamable sessions. STDIO and streamable HTTP expose tools and prompts; stateless HTTP also exposes extension resources. Configurable enabledTools filtering and server identity allow deployments to select capabilities. The server does not bundle domain tools; users supply service-provider-registered extension jars and any credentials, model settings or other dependencies they require. A Maven pack profile builds a release jar with dependencies.",
   "authors": [
     {
-      "name": "Viktor Tovstyi"
-    },
-    {
-      "name": "Machanism"
+      "name": "Viktor Tovstyi",
+      "email": "viktor.tovstyi@gmail.com",
+      "website": "https://machanism.org"
     }
   ],
   "license": "Apache License, Version 2.0",
+  "location": {
+    "repositoryType": "Maven",
+    "repositoryUrl": "https://repo1.maven.org/maven2/",
+    "coordinates": {
+      "group": "org.machanism.machai",
+      "artifactId": "machai-mcp-server",
+      "version": "1.5.0",
+      "extension": "jar"
+    }
+  },
   "classification": {
-    "type": "application and Java library",
+    "type": "command-line application and Java server",
     "domains": [
-      "Model Context Protocol (MCP)",
+      "Model Context Protocol",
       "Generative AI integration",
-      "AI agent tool orchestration",
-      "Remote procedure calls",
-      "Developer automation"
+      "AI agent tool and prompt orchestration",
+      "Functional tool discovery",
+      "Developer automation",
+      "MCP server transport and request routing"
     ],
     "languages": [
       {
@@ -38,149 +38,112 @@
         "version": "17"
       }
     ],
-    "layers": [
-      "Adapters",
-      "Infrastructure"
-    ],
+    "layers": ["Adapters", "Infrastructure"],
     "usageContext": [
-      "MCP server application",
-      "STDIO integration with local AI clients",
-      "HTTP integration with remote MCP clients",
-      "Extension-based functional tool hosting",
-      "Custom Java server implementations"
+      "Local MCP client integration over STDIO",
+      "Remote stateless HTTP and streamable HTTP MCP servers",
+      "Hosting separately packaged Machai functional tools, prompts and resources",
+      "Project-aware AI automation"
     ],
-    "targetEnvironment": [
-      "Java"
-    ],
-    "integrations": [
-      "Model Context Protocol"
-    ]
+    "targetEnvironment": ["Java"]
   },
-  "constructors": [],
+  "constructors": [
+    {
+      "package": "org.machanism.machai.mcp.server",
+      "signature": "public org.machanism.machai.mcp.server.McpServer()",
+      "description": "Creates the entry-point class. Server initialization and startup are performed by the static main method rather than by this constructor.",
+      "examples": [
+        {
+          "snippet": "org.machanism.machai.mcp.server.McpServer entryPoint = new org.machanism.machai.mcp.server.McpServer();",
+          "description": "Instantiate the entry-point class if an object is needed; use main or the CLI to launch a server."
+        }
+      ]
+    }
+  ],
   "features": [
     {
-      "name": "getEnabledTools",
       "package": "org.machanism.machai.mcp.server",
-      "signature": "protected java.lang.String[] getEnabledTools(org.machanism.macha.core.commons.configurator.Configurator config)",
-      "description": "Reads the optional enabled-tool list from server configuration. Tool names can be separated by spaces, commas, semicolons, or whitespace. Returns null when no restriction is configured, otherwise returns the enabled tool names.",
+      "name": "main",
+      "signature": "public static void main(java.lang.String[] args) throws java.lang.Exception",
+      "description": "Loads server configuration, selects STDIO without --port or HTTP with --port, registers extension-provided tools and prompts, and starts the server. HTTP is stateless unless --session is supplied. Options include --projectDir, --config, --name, --version, --port and --session. --help prints options but the current implementation continues startup.",
       "examples": [
         {
-          "snippet": "org.machanism.machai.mcp.server.CustomServer server = new org.machanism.machai.mcp.server.CustomServer();\norg.machanism.macha.core.commons.configurator.Configurator config = obtainConfigurator();\njava.lang.String[] enabledTools = server.readEnabledTools(config);",
-          "description": "A server subclass can expose the protected configuration helper to its integration code and use its resulting tool names to configure tool discovery. In a concrete implementation, provide the configurator loaded by the application."
+          "snippet": "java -cp \"machai-mcp-server.jar;functional-tool-container.jar\" org.machanism.machai.mcp.server.McpServer --projectDir . --config mcp.properties --port 45000 --session",
+          "description": "On Windows, launch a streamable HTTP server with the assembled server jar and an extension jar on the classpath. Create mcp.properties in the project directory and set any credentials required by the extension first. Omit --session for stateless HTTP or --port for STDIO."
         }
       ]
     },
     {
-      "name": "setProjectDir",
       "package": "org.machanism.machai.mcp.server",
-      "signature": "public void setProjectDir(java.io.File projectDir)",
-      "description": "Sets the project directory used as context by server tools. Pass null when the project directory should be determined for each request.",
+      "name": "getConfigurator",
+      "signature": "public static org.machanism.macha.core.commons.configurator.PropertiesConfigurator getConfigurator(java.lang.String configFile, java.io.File projectDir) throws java.io.IOException",
+      "description": "Creates a properties configurator and loads the selected properties file. The bootstrap tries mcp-server.properties and its custom_configuration value, otherwise defaults to mcp.properties. An explicit configFile overrides that selection, resolves relative to projectDir when supplied, and propagates file loading errors. If mcp-server.properties exists without custom_configuration, supply an explicit configFile to avoid a null path.",
       "examples": [
         {
-          "snippet": "org.machanism.machai.mcp.server.CustomServer server = new org.machanism.machai.mcp.server.CustomServer();\nserver.setProjectDir(new java.io.File(\"C:/work/my-project\"));",
-          "description": "Set a fixed workspace directory before starting a customized server so tools that operate on project files use the intended project context."
-        }
-      ]
-    },
-    {
-      "name": "getProjectDir",
-      "package": "org.machanism.machai.mcp.server",
-      "signature": "public java.io.File getProjectDir()",
-      "description": "Returns the configured project directory, or null when the directory is determined for each request.",
-      "examples": [
-        {
-          "snippet": "java.io.File projectDir = server.getProjectDir();\nif (projectDir != null) {\n    java.nio.file.Path workspace = projectDir.toPath();\n}",
-          "description": "Read the configured workspace and convert it to a java.nio.file.Path when implementing project-aware tool behavior."
-        }
-      ]
-    },
-    {
-      "name": "MCP server launch and transport selection",
-      "package": "org.machanism.machai.mcp.server",
-      "signature": "public static void main(java.lang.String[] args)",
-      "description": "Launches the MCP server application. Without --port it uses STDIO; supplying --port enables HTTP. HTTP is stateless by default, and --session selects streamable session-aware transport. Runtime functional-tool and prompt libraries are supplied separately.",
-      "examples": [
-        {
-          "snippet": "java -cp \"machai-mcp-server.jar;functional-tool-container.jar\" org.machanism.machai.mcp.server.McpServer --projectDir C:/work/my-project --config C:/work/my-project/mcp.properties --port 45000 --session",
-          "description": "On Windows, place the executable server distribution and an extension library on the classpath, configure a project workspace and properties file, then run a streamable HTTP MCP endpoint on port 45000. Omit --port for STDIO or --session for stateless HTTP. Set environment variables and credentials required by the extension tools before launching."
+          "snippet": "org.machanism.macha.core.commons.configurator.PropertiesConfigurator config = org.machanism.machai.mcp.server.McpServer.getConfigurator(\"mcp.properties\", new java.io.File(\".\"));",
+          "description": "Load an explicitly specified properties file relative to the project directory; handle or propagate java.io.IOException if the file cannot be read."
         }
       ]
     }
   ],
   "customizations": [
     {
-      "name": "AbstractMcpServer extension point",
+      "name": "Functional tool and prompt extensions",
       "package": "org.machanism.machai.mcp.server",
-      "description": "Base abstract implementation for custom MCP server implementations. It provides common server hooks, constants, and project-directory management, allowing specialized servers to build on shared MCP behavior.",
-      "type": "abstract class",
+      "type": "runtime extension",
+      "description": "Provide Machai-compatible functional tool or prompt implementations in separate jars with the required service-provider registration. Add those jars and their dependencies to the runtime classpath; the server discovers and publishes their capabilities."
+    },
+    {
+      "name": "enabledTools",
+      "package": "org.machanism.machai.mcp.server",
+      "type": "configuration property",
+      "description": "Restricts the function tools passed to the loader by name. Names may be separated by whitespace, commas or semicolons. If omitted, no enabled-tool restriction is supplied.",
       "examples": [
         {
-          "snippet": "public class CustomServer extends org.machanism.machai.mcp.server.AbstractMcpServer {\n    public void configureWorkspace(java.io.File workspace) {\n        setProjectDir(workspace);\n    }\n}",
-          "description": "Extend the abstract base class in a Java application to customize server behavior while reusing project-directory context support. Implement any abstract requirements applicable to the selected library version."
+          "snippet": "enabledTools=project_search,code_review",
+          "description": "Put this in the selected properties file and replace the illustrative names with actual extension-provided tool names."
         }
       ]
     },
     {
-      "name": "enabledTools configuration property",
+      "name": "Server identity and project configuration",
       "package": "org.machanism.machai.mcp.server",
-      "description": "Optional setting that restricts the tools loaded by the server. Names can be separated with whitespace, commas, or semicolons. When omitted, the server does not request an enabled-tool restriction.",
-      "type": "configuration property",
-      "examples": [
-        {
-          "snippet": "enabledTools=project_search,code_review;release_notes",
-          "description": "Place this property in the server configuration file to limit discovery to the listed tool names; replace these illustrative names with tools published by runtime extension libraries."
-        }
-      ]
-    }
-  ],
-  "studs": [
-    {
-      "name": "org.machanism.machai.mcp.server.AbstractMcpServer",
-      "package": "org.machanism.machai.mcp.server",
-      "type": "abstract class",
-      "description": "Base class defining shared hooks and project-directory management for custom Model Context Protocol server implementations.",
-      "examples": [
-        {
-          "snippet": "public class ProjectMcpServer extends org.machanism.machai.mcp.server.AbstractMcpServer {\n    public void useProject(java.io.File project) {\n        setProjectDir(project);\n    }\n}",
-          "description": "Subclass the abstract server base in an extension and set a workspace directory for tools requiring project context."
-        }
-      ]
+      "type": "configuration property and command-line options",
+      "description": "Set mcp.server.name and mcp.server.version in the properties file or override them with --name and --version. Use --projectDir for a workspace and --config for an explicit properties file."
     }
   ],
   "examples": [
     {
-      "title": "Install, configure, and run a Windows HTTP MCP server",
+      "title": "Install, configure and run an HTTP MCP server on Windows",
       "steps": [
-        "Install a Java 17 or later JDK and download the machai-mcp-server 1.4.3 release jar with dependencies from the project releases, or build it with Maven using the pack profile.",
-        "Prepare a separate Machai-compatible functional-tool or prompt extension jar and put both jars on the runtime classpath; the server distribution does not include domain-specific tools.",
-        "Create a properties file containing mcp.server.name=my-mcp-server, mcp.server.version=1.0.0, and enabledTools=project_search,code_review, replacing sample names with real extension tool names.",
-        "Set credentials and environment configuration required by the selected tools, then invoke org.machanism.machai.mcp.server.McpServer with --projectDir, --config, --port 45000, and optionally --session.",
-        "Connect an MCP client to http://localhost:45000/mcp and discover and invoke the exposed tools."
+        "Install Java 17 or later. Download the assembled release jar with dependencies from https://sourceforge.net/projects/machanism/files/machai/machai-mcp-server/releases/ or build it from source with Maven: set MACHANISM_PACK_DIR to a writable directory and run mvn -Ppack install from the project root.",
+        "Prepare a Machai-compatible functional tool or prompt jar with its service-provider registration. Place it and any additional extension dependencies on the classpath alongside the assembled server jar. The server does not bundle domain-specific tools.",
+        "Create mcp.properties in the project directory with the configuration below. Replace the example enabledTools names with names supplied by your extension, and provide the environment variables or credentials required by that extension.",
+        "Run the Windows command below from the project directory. The explicit --config path is resolved relative to --projectDir; --port enables HTTP and --session enables streamable sessions.",
+        "Connect an MCP client to http://localhost:45000/mcp and discover and invoke the extension tools and prompts. Omit --session to use stateless HTTP, which can also expose extension resources."
       ],
-      "command": "java -cp \"machai-mcp-server.jar;functional-tool-container.jar\" org.machanism.machai.mcp.server.McpServer --projectDir C:/work/my-project --config C:/work/my-project/mcp.properties --port 45000 --session",
       "configuration": "mcp.server.name=my-mcp-server\nmcp.server.version=1.0.0\nenabledTools=project_search,code_review",
-      "description": "End-to-end installation and operation for a Windows deployment. Use a classpath containing the server and extension libraries, configure application properties and any provider-specific environment variables, run the HTTP server, and connect an MCP client to its endpoint."
+      "command": "java -cp \"machai-mcp-server.jar;functional-tool-container.jar\" org.machanism.machai.mcp.server.McpServer --projectDir . --config mcp.properties --port 45000 --session",
+      "description": "End-to-end Windows deployment using a release distribution and a separately installed tool extension. The ordinary Maven artifact requires its runtime dependencies on the classpath as well."
     },
     {
-      "title": "Run locally over STDIO",
-      "command": "java -cp \"machai-mcp-server.jar;functional-tool-container.jar\" org.machanism.machai.mcp.server.McpServer",
-      "description": "Add the server and tool extension jars to the classpath and configure the MCP client to start this command as a child process. STDIO is selected when --port is not supplied. Configure provider credentials in the client process environment as required by the tools."
-    },
-    {
-      "title": "Build the executable distribution",
+      "title": "Connect a local STDIO MCP client",
       "steps": [
-        "Install Maven and a Java 17 JDK.",
-        "Set MACHANISM_PACK_DIR to a writable output directory.",
-        "Run mvn -Ppack install from the project root to create the jar-with-dependencies release distribution."
+        "Install Java 17 or later, obtain the assembled server jar and a service-provider-registered functional tool extension jar, and configure any extension credentials in the client environment.",
+        "Configure the MCP client to launch the command below as a child process. On Windows use a semicolon between classpath entries; on Unix use a colon.",
+        "Start the client and inspect the exposed tools and prompts. No --port option is passed, so the server communicates through standard input and output."
       ],
-      "description": "The Maven pack profile assembles an executable jar with dependencies under the configured pack directory. Add required tool extension jars and their own configuration when deploying the server."
+      "command": "java -cp \"machai-mcp-server.jar;functional-tool-container.jar\" org.machanism.machai.mcp.server.McpServer",
+      "description": "Use the MCP server as a local child process for a desktop or automation client."
     }
   ],
   "dependencies": [
     "io.modelcontextprotocol.sdk:mcp:2.2.0-M1",
-    "org.machanism.machai:genai-client:1.4.3",
+    "org.machanism.machai:genai-client:1.5.0",
     "commons-cli:commons-cli:1.11.0",
     "org.apache.commons:commons-text:1.15.0",
+    "org.slf4j:slf4j-api:2.0.17",
+    "org.slf4j:slf4j-simple:2.0.17",
     "org.eclipse.jetty:jetty-server:12.1.9",
     "org.eclipse.jetty.ee10:jetty-ee10-servlet:12.1.9"
   ]

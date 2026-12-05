@@ -16,10 +16,10 @@ title Machai MCP Server — C4 Component Diagram
 
 System_Ext(mcpClient, "MCP Client", "IDE, AI assistant, or other MCP consumer")
 System_Ext(configuration, "Configuration Files", "Properties provide server and tool settings; --config explicitly selects a configuration file")
-System_Ext(projectWorkspace, "Project Workspace", "Directory supplied with --projectDir or resolved by functions from request parameters")
+System_Ext(projectWorkspace, "Project Workspace", "Optional directory supplied with --projectDir; functions may also resolve a workspace from request parameters")
 
 ' External components are in-process dependencies, not remote services.
-Component_Ext(functionTools, "Machai Tool Framework", "Java library", "FunctionToolsLoader registers enabled functions; ToolFunction executes tools, prompts, and resources")
+Component_Ext(functionTools, "Machai Tool Framework", "Java library", "FunctionToolsLoader registers enabled functions; ToolFunction and AbstractAIProvider support tool, prompt, and resource execution and configuration")
 
 Container_Boundary(machaiServer, "Machai MCP Server (Java process)") {
   Component(entryPoint, "McpServer", "Java", "Parses CLI options; loads PropertiesConfigurator; selects, configures, and starts one transport server")
@@ -38,7 +38,7 @@ Rel(entryPoint, configuration, "Loads selected properties via PropertiesConfigur
 Rel(entryPoint, stdioServer, "Selects when --port is absent")
 Rel(entryPoint, statelessServer, "Selects with --port without --session")
 Rel(entryPoint, streamableServer, "Selects with --port --session")
-Rel(entryPoint, serverSupport, "Sets workspace, registers tools, and starts selected server")
+Rel(entryPoint, serverSupport, "Provides configuration and workspace to the selected server")
 
 Rel(stdioServer, serverSupport, "Uses shared configuration and lifecycle contract")
 Rel(statelessServer, serverSupport, "Uses shared configuration and Jetty startup")
@@ -54,8 +54,8 @@ Rel(statelessServer, functionTools, "Loads enabled functions into stateless adap
 Rel(streamableServer, functionTools, "Loads enabled functions into streamable adapter")
 Rel(adapterCore, functionTools, "Invokes tool and prompt functions with workspace and configuration")
 Rel(transportAdapters, functionTools, "Invokes stateless resource functions with URI, workspace, and configuration")
-Rel(adapterCore, projectWorkspace, "Passes configured or request-specific workspace to tool and prompt functions")
-Rel(transportAdapters, projectWorkspace, "Passes workspace to stateless resource functions")
+Rel(adapterCore, projectWorkspace, "Passes configured workspace and request arguments to tool and prompt functions")
+Rel(transportAdapters, projectWorkspace, "Passes configured workspace and resource URI to stateless resource functions")
 
 Rel(mcpClient, stdioServer, "Exchanges MCP messages", "stdin/stdout")
 Rel(mcpClient, statelessServer, "Calls MCP endpoints", "HTTP")
